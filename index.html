@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071c17">
+<title>أذكار إبراهيم</title>
+<style>
+:root{
+ --bg:#071c17;--panel:#102a22;--panel2:#17372c;
+ --gold:#d9b45b;--text:#f5f1e5;--muted:#a9b9ad;
+ --line:#315143;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ padding-bottom:35px
+}
+header{
+ padding:28px 18px 20px;text-align:center;
+ background:linear-gradient(145deg,#153d2e,#071c17);
+ border-bottom:1px solid var(--line)
+}
+.logo{font-size:34px;color:var(--gold)}
+h1{font-size:25px;margin:9px 0;color:var(--gold)}
+header p{color:var(--muted);margin:0;font-size:13px}
+.container{max-width:650px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat,.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:16px
+}
+.stat{text-align:center}
+.stat strong{display:block;color:var(--gold);font-size:25px}
+.stat small{color:var(--muted)}
+h2{font-size:19px;color:var(--gold)}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+button{
+ font:inherit;cursor:pointer;border:1px solid var(--line);
+ border-radius:12px;padding:11px 14px;
+ background:var(--panel2);color:var(--text)
+}
+button.active,.primary{background:var(--gold);color:#102219;border-color:var(--gold)}
+.search{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid var(--line);background:var(--panel);
+ color:white;font-size:16px;margin-bottom:14px
+}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;padding:18px;margin:12px 0;text-align:center
+}
+.dhikr{font-size:23px;line-height:2;color:var(--text);margin:12px 0}
+.source{color:var(--muted);font-size:12px;margin:8px}
+.counter{font-size:32px;color:var(--gold);margin:10px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.countbtn{min-width:130px;font-size:18px;font-weight:bold}
+.favorite{color:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">☪</div>
+ <h1>أذكار إبراهيم</h1>
+ <p>طمأنينة القلب بذكر الله</p>
+</header>
+
+<main class="container">
+
+ <div class="stats">
+  <div class="stat">
+   <strong id="total">0</strong>
+   <small>مجموع التسبيحات</small>
+  </div>
+  <div class="stat">
+   <strong id="days">1</strong>
+   <small>أيام الاستخدام المتتالية</small>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button class="active" onclick="setTab('all',this)">كل الأذكار</button>
+  <button onclick="setTab('morning',this)">الصباح</button>
+  <button onclick="setTab('evening',this)">المساء</button>
+  <button onclick="setTab('general',this)">أذكار عامة</button>
+  <button onclick="setTab('favorites',this)">★ المفضلة</button>
+ </div>
+
+ <input class="search" id="search" placeholder="ابحث عن ذكر..." oninput="render()">
+
+ <div id="list"></div>
+
+ <footer>
+  أذكار إبراهيم © 2026
+  <br>اجعل لسانك رطباً بذكر الله
+ </footer>
+</main>
+
+<script>
+const adhkar=[
+ {id:1,cat:"morning",text:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",source:"صحيح مسلم – من أذكار الصباح",target:1},
+ {id:2,cat:"evening",text:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",source:"صحيح مسلم – من أذكار المساء",target:1},
+ {id:3,cat:"morning",text:"اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.",source:"سنن الترمذي",target:1},
+ {id:4,cat:"evening",text:"اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.",source:"سنن الترمذي",target:1},
+ {id:5,cat:"morning",text:"رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.",source:"سنن أبي داود والترمذي",target:3},
+ {id:6,cat:"evening",text:"رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.",source:"سنن أبي داود والترمذي",target:3},
+ {id:7,cat:"general",text:"سبحان الله وبحمده.",source:"صحيح البخاري – مئة مرة في اليوم",target:100},
+ {id:8,cat:"general",text:"أستغفر الله وأتوب إليه.",source:"صحيح البخاري",target:100},
+ {id:9,cat:"general",text:"سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر.",source:"من الأذكار المشروعة",target:33},
+ {id:10,cat:"general",text:"لا حول ولا قوة إلا بالله.",source:"صحيح البخاري ومسلم",target:1},
+ {id:11,cat:"general",text:"اللهم صل وسلم على نبينا محمد.",source:"الصلاة على النبي ﷺ",target:1},
+ {id:12,cat:"general",text:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",source:"صحيح البخاري ومسلم",target:1}
+];
+
+let tab="all";
+let counts=JSON.parse(localStorage.getItem("ibrahim_counts")||"{}");
+let favorites=JSON.parse(localStorage.getItem("ibrahim_favorites")||"[]");
+let total=Number(localStorage.getItem("ibrahim_total")||0);
+
+function save(){
+ localStorage.setItem("ibrahim_counts",JSON.stringify(counts));
+ localStorage.setItem("ibrahim_favorites",JSON.stringify(favorites));
+ localStorage.setItem("ibrahim_total",total);
+}
+
+function updateDays(){
+ let today=new Date().toLocaleDateString("en-CA");
+ let last=localStorage.getItem("ibrahim_last_day");
+ let days=Number(localStorage.getItem("ibrahim_days")||0);
+ if(last!==today){
+  let yesterday=new Date();
+  yesterday.setDate(yesterday.getDate()-1);
+  let y=yesterday.toLocaleDateString("en-CA");
+  days=last===y?days+1:1;
+  localStorage.setItem("ibrahim_last_day",today);
+  localStorage.setItem("ibrahim_days",days);
+ }
+ document.getElementById("days").textContent=days||1;
+}
+
+function setTab(value,btn){
+ tab=value;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function render(){
+ let q=document.getElementById("search").value.trim();
+ let items=adhkar.filter(a=>{
+  let category=tab==="all"||a.cat===tab||(tab==="favorites"&&favorites.includes(a.id));
+  return category&&a.text.includes(q);
+ });
+ let html="";
+ items.forEach(a=>{
+  let n=counts[a.id]||0;
+  let fav=favorites.includes(a.id);
+  html+=`
+  <div class="card">
+   <div class="dhikr">${a.text}</div>
+   <div class="source">${a.source}</div>
+   <div class="counter">${n} / ${a.target}</div>
+   <div class="actions">
+    <button class="primary countbtn" onclick="increment(${a.id})">سبّح ✓</button>
+    <button onclick="resetCount(${a.id})">إعادة</button>
+    <button class="favorite" onclick="toggleFav(${a.id})">${fav?"★":"☆"}</button>
+   </div>
+  </div>`;
+ });
+ document.getElementById("list").innerHTML=html||'<div class="empty">لا توجد أذكار هنا</div>';
+ document.getElementById("total").textContent=total;
+}
+
+function increment(id){
+ counts[id]=(counts[id]||0)+1;
+ total++;
+ save();render();
+ if(navigator.vibrate)navigator.vibrate(25);
+}
+
+function resetCount(id){
+ counts[id]=0;save();render();
+}
+
+function toggleFav(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ save();render();
+}
+
+updateDays();
+render();
+</script>
+</body>
+</html>
